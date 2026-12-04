@@ -13,8 +13,8 @@ android {
         applicationId = "com.bearinmind.launcher314"
         minSdk = 24
         targetSdk = 36
-        versionCode = 39
-        versionName = "0.0.28-beta"
+        versionCode = 40
+        versionName = "0.0.29-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
