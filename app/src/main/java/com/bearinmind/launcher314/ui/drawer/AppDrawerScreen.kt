@@ -555,6 +555,8 @@ fun AppDrawerScreen(
                     isLoading = false
                 }
             }
+            // Issue #151: new pack icons for work-only apps change the icon-pack folder, which makes the check below rescan.
+            com.bearinmind.launcher314.helpers.IconPackManager.cacheMissingOtherProfileIcons(context)
             // Issue #115: the drawer is rebuilt after every close; skip the full rescan when nothing changed.
             if (appRefreshTrigger == 0 && allApps.isNotEmpty() &&
                 com.bearinmind.launcher314.data.DrawerAppCache.isFresh(context)) return@withContext

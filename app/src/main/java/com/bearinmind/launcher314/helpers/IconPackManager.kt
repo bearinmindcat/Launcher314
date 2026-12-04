@@ -226,13 +226,13 @@ object IconPackManager {
         val launchIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_LAUNCHER)
         }
-        val resolveInfoList = pm.queryIntentActivities(launchIntent, 0)
+        val personal = pm.queryIntentActivities(launchIntent, 0).map { it.activityInfo.packageName to it.activityInfo.name }
+        val personalPkgs = personal.map { it.first }.toSet()
+        // Issue #151: apps only in the work (or another) profile never showed up in the query above, so they never got pack icons.
+        val otherProfiles = otherProfileActivities(context).filter { it.first !in personalPkgs }
 
         var cachedCount = 0
-        for (resolveInfo in resolveInfoList) {
-            val activityInfo = resolveInfo.activityInfo
-            val pkgName = activityInfo.packageName
-            val activityName = activityInfo.name
+        for ((pkgName, activityName) in personal + otherProfiles) {
             if (pkgName in picked) continue
 
             val drawableName = findDrawableForPackage(appFilterMap, pkgName, activityName) ?: continue
@@ -272,10 +272,10 @@ object IconPackManager {
             val iconPackResources = pm.getResourcesForApplication(selectedPack)
             val cacheDir = getIconPackCacheDir(context)
 
-            // Find the activity for this package
-            val launchIntent = pm.getLaunchIntentForPackage(packageName) ?: return
-            val resolveInfo = pm.resolveActivity(launchIntent, 0) ?: return
-            val activityName = resolveInfo.activityInfo.name
+            // Find the activity for this package; a work-only app has none in the personal profile (issue #151).
+            val activityName = pm.getLaunchIntentForPackage(packageName)?.let { pm.resolveActivity(it, 0)?.activityInfo?.name }
+                ?: otherProfileActivities(context).firstOrNull { it.first == packageName }?.second
+                ?: return
 
             val drawableName = findDrawableForPackage(appFilterMap, packageName, activityName) ?: return
 
@@ -292,6 +292,47 @@ object IconPackManager {
             bitmap.recycle()
         } catch (_: Exception) {
             // Silently fail — app will use system icon as fallback
+        }
+    }
+
+    private val triedOtherProfile = HashSet<String>()
+
+    /** Fills in pack icons for apps only in another profile, which picking a pack skipped before issue #151; runs before each drawer scan, so it only touches what's missing. */
+    fun cacheMissingOtherProfileIcons(context: Context) {
+        val pack = getSelectedIconPack(context)
+        if (pack.isEmpty()) return
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps
+        if (runCatching { launcherApps.profiles.size }.getOrDefault(1) < 2) return
+        val cacheDir = getIconPackCacheDir(context)
+        val missing = otherProfileActivities(context).filter { (pkg, _) ->
+            !File(cacheDir, "$pkg.png").exists() && synchronized(triedOtherProfile) { triedOtherProfile.add("$pack/$pkg") }
+        }
+        if (missing.isEmpty()) return
+        try {
+            val appFilterMap = parseAppFilter(context, pack)
+            val res = context.packageManager.getResourcesForApplication(pack)
+            val picked = userPickedIconPackages(context)
+            for ((pkg, activity) in missing) {
+                if (pkg in picked) continue
+                val name = findDrawableForPackage(appFilterMap, pkg, activity) ?: continue
+                val id = res.getIdentifier(name, "drawable", pack)
+                if (id == 0) continue
+                @Suppress("DEPRECATION")
+                val drawable = runCatching { res.getDrawable(id, null) }.getOrNull() ?: continue
+                val bitmap = drawableToBitmap(drawable)
+                saveBitmapToFile(bitmap, File(cacheDir, "$pkg.png"))
+                bitmap.recycle()
+            }
+        } catch (_: Exception) { }
+    }
+
+    /** (package, launcher activity) for every profile except the personal one: work, clone, private space. */
+    private fun otherProfileActivities(context: Context): List<Pair<String, String>> {
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps
+        val me = android.os.Process.myUserHandle()
+        return runCatching { launcherApps.profiles }.getOrDefault(emptyList()).filter { it != me }.flatMap { user ->
+            runCatching { launcherApps.getActivityList(null, user) }.getOrDefault(emptyList())
+                .map { it.componentName.packageName to it.componentName.className }
         }
     }
 
