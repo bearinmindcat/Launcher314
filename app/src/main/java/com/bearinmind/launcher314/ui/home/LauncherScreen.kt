@@ -8055,7 +8055,7 @@ fun LauncherScreen(
                                                 } else if (isDockFolder) {
                                                     val updatedDFs = dockFolders.map { f ->
                                                         if (f.id == folder.id) {
-                                                            f.copy(appPackageNames = f.appPackageNames.map { if (it == cellApp.packageName) "" else it }.dropLastWhile { it.isEmpty() })
+                                                            f.copy(appPackageNames = f.appPackageNames.filter { it != cellApp.packageName }.dropLastWhile { it.isEmpty() })
                                                         } else f
                                                     }
                                                     val updatedDF = updatedDFs.find { it.id == folder.id }
@@ -8075,7 +8075,7 @@ fun LauncherScreen(
                                                 } else {
                                                     val updatedFolders = homeFolders.map { f ->
                                                         if (f.id == folder.id) {
-                                                            f.copy(appPackageNames = f.appPackageNames.map { if (it == cellApp.packageName) "" else it }.dropLastWhile { it.isEmpty() })
+                                                            f.copy(appPackageNames = f.appPackageNames.filter { it != cellApp.packageName }.dropLastWhile { it.isEmpty() })
                                                         } else f
                                                     }
                                                     val updated = updatedFolders.find { it.id == folder.id }

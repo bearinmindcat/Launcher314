@@ -265,7 +265,7 @@ fun moveUpFromSubFolder(
     }
     val home = homeFolders.map { f ->
         when {
-            f.id == subId -> f.copy(appPackageNames = f.appPackageNames.map { if (it == pkg) "" else it }.dropLastWhile { it.isEmpty() })
+            f.id == subId -> f.copy(appPackageNames = f.appPackageNames.filter { it != pkg }.dropLastWhile { it.isEmpty() })
             marker in f.appPackageNames -> f.copy(appPackageNames = place(f.appPackageNames))
             else -> f
         }
