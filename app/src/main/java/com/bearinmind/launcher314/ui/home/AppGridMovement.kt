@@ -899,7 +899,7 @@ fun DraggableGridCell(
                                 // Reading shapedIconTick here subscribes this cell to it,
                                 // so generating a missing cache file recomposes and re-
                                 // reads the now-present shaped/bg-color icon.
-                                val iconCacheKey = "${displayIconPath}_${iconFile.lastModified()}_$shapedIconTick"
+                                val iconCacheKey = "${displayIconPath}_${iconFile.lastModified()}_${shapedIconTick}_${com.bearinmind.launcher314.data.IconStore.epoch}"
                                 AsyncImage(
                                     model = coil.request.ImageRequest.Builder(gridContext)
                                         .data(iconFile)
@@ -919,7 +919,7 @@ fun DraggableGridCell(
                                 // Dark overlay (press + flash) — uses icon silhouette to match exact shape
                                 if (overlayAlpha > 0f) {
                                     AsyncImage(
-                                        model = File(finalIconModelPath),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(finalIconModelPath),
                                         contentDescription = null,
                                         contentScale = if (iconClipShape != null) ContentScale.Crop else ContentScale.Fit,
                                         colorFilter = ColorFilter.tint(Color.Black, androidx.compose.ui.graphics.BlendMode.SrcIn),
@@ -1070,7 +1070,7 @@ fun DraggableGridCell(
                                                 resolveMiniIconPath(cellContext, cell.appInfo.packageName, cell.appInfo.iconPath, globalIconShape, globalIconBgColor, globalIconBgIntensity)
                                             }
                                             AsyncImage(
-                                                model = File(miniPath0),
+                                                model = com.bearinmind.launcher314.data.IconStore.model(miniPath0),
                                                 contentDescription = null,
                                                 contentScale = ContentScale.Fit,
                                                 modifier = Modifier
@@ -1762,7 +1762,7 @@ private fun FolderGridCell(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,
@@ -1794,7 +1794,7 @@ private fun FolderGridCell(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,
@@ -1828,7 +1828,7 @@ private fun FolderGridCell(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,
@@ -1859,7 +1859,7 @@ private fun FolderGridCell(
                                             }
                                             val perAppClip = app.customization?.let { c -> getIconShape(c.iconShapeExp ?: c.iconShape) } ?: defaultMiniClip
                                             AsyncImage(
-                                                model = File(p),
+                                                model = com.bearinmind.launcher314.data.IconStore.model(p),
                                                 contentDescription = null,
                                                 contentScale = ContentScale.Fit,
                                                 colorFilter = folderInvalidTint,
@@ -1890,7 +1890,7 @@ private fun FolderGridCell(
                                             ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                         } else null
                                         AsyncImage(
-                                            model = File(p),
+                                            model = com.bearinmind.launcher314.data.IconStore.model(p),
                                             contentDescription = null,
                                             contentScale = ContentScale.Fit,
                                             colorFilter = folderInvalidTint ?: perAppTint,
@@ -2321,7 +2321,7 @@ fun DockSlot(
                 val dockIsBgColorIcon = dockDisplayIconPath != dockFinalIconModelPath
                 Box(contentAlignment = Alignment.Center) {
                     AsyncImage(
-                        model = File(dockDisplayIconPath),
+                        model = com.bearinmind.launcher314.data.IconStore.model(dockDisplayIconPath),
                         contentDescription = appInfo.name,
                         contentScale = if (dockIsBgColorIcon) ContentScale.Fit else if (dockIconClipShape != null) ContentScale.Crop else ContentScale.Fit,
                         colorFilter = if ((isDragging && !isHoverTargetValid) || (isHovered && !isValidDropTarget)) {
@@ -2340,7 +2340,7 @@ fun DockSlot(
                     // Dark overlay (press + flash) — uses icon silhouette
                     if (dockOverlayAlpha > 0f) {
                         AsyncImage(
-                            model = File(dockFinalIconModelPath),
+                            model = com.bearinmind.launcher314.data.IconStore.model(dockFinalIconModelPath),
                             contentDescription = null,
                             contentScale = if (dockIconClipShape != null) ContentScale.Crop else ContentScale.Fit,
                             colorFilter = ColorFilter.tint(Color.Black, androidx.compose.ui.graphics.BlendMode.SrcIn),
@@ -2729,7 +2729,7 @@ fun DockSlot(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,
@@ -2753,7 +2753,7 @@ fun DockSlot(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,
@@ -2779,7 +2779,7 @@ fun DockSlot(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,
@@ -2803,7 +2803,7 @@ fun DockSlot(
                                         ColorFilter.tint(Color(tc.toInt()).copy(alpha = i), parseBlendMode(app.customization.iconTintBlendMode))
                                     } else null
                                     AsyncImage(
-                                        model = File(p),
+                                        model = com.bearinmind.launcher314.data.IconStore.model(p),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         colorFilter = folderInvalidTint ?: perAppTint,

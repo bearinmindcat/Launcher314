@@ -188,12 +188,16 @@ object LauncherAppsHelper {
             context.packageManager.getApplicationIcon(activity.applicationInfo)
         }
         val bitmap = drawableToBitmap(drawable)
+        // Write aside, then rename over: drawer and home rescans can regenerate the same icon at once, and a reader must never catch a half-written file (issue #148).
+        val tmp = File(iconDir, "$key.png.${Thread.currentThread().id}.tmp")
         try {
-            FileOutputStream(file).use { out ->
+            FileOutputStream(tmp).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
             }
+            if (!tmp.renameTo(file)) tmp.delete()
         } catch (e: Throwable) {
             Log.w(TAG, "icon cache write failed", e)
+            tmp.delete()
         }
         bitmap.recycle()
         return file.absolutePath
@@ -211,7 +215,8 @@ object LauncherAppsHelper {
     }
 
     private fun drawableToBitmap(drawable: Drawable): Bitmap {
-        if (drawable is BitmapDrawable && drawable.bitmap != null) return drawable.bitmap
+        // A copy: the caller recycles the result, and a BitmapDrawable's bitmap is shared through the resource cache (a recycled one left 0-byte icons, issue #148).
+        if (drawable is BitmapDrawable && drawable.bitmap != null) return drawable.bitmap.copy(Bitmap.Config.ARGB_8888, false)
         val w = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else 96
         val h = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else 96
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)

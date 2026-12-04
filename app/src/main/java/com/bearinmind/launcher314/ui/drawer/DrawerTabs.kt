@@ -899,7 +899,7 @@ private fun DrawerTabEditDialog(
                                 .padding(vertical = 2.dp)
                         ) {
                             AsyncImage(
-                                model = File(app.iconPath),
+                                model = com.bearinmind.launcher314.data.IconStore.model(app.iconPath),
                                 contentDescription = null,
                                 modifier = Modifier.size(32.dp)
                             )

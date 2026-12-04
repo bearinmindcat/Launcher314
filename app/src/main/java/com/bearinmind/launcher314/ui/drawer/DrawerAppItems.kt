@@ -666,7 +666,7 @@ internal fun FolderPreviewIcon(
     val isShapedIcon = shapedIconPath != null
 
     AsyncImage(
-        model = File(displayIconPath),
+        model = com.bearinmind.launcher314.data.IconStore.model(displayIconPath),
         contentDescription = null,
         contentScale = if (isShapedIcon) ContentScale.Fit else if (iconClipShape != null) ContentScale.Crop else ContentScale.Fit,
         modifier = Modifier
@@ -920,7 +920,7 @@ internal fun SelectableAppItem(
             ) {
                 // Normal app icon (fades out during folder preview)
                 AsyncImage(
-                    model = File(drawerDisplayIconPath),
+                    model = com.bearinmind.launcher314.data.IconStore.model(drawerDisplayIconPath),
                     contentDescription = null,
                     contentScale = if (drawerIsShapedIcon) ContentScale.Fit else if (iconClipShape != null) ContentScale.Crop else ContentScale.Fit,
                     modifier = Modifier
@@ -964,7 +964,7 @@ internal fun SelectableAppItem(
                             Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
                                 // Existing app icon (top-left)
                                 AsyncImage(
-                                    model = File(app.iconPath),
+                                    model = com.bearinmind.launcher314.data.IconStore.model(app.iconPath),
                                     contentDescription = null,
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier
@@ -992,7 +992,7 @@ internal fun SelectableAppItem(
                 // Dark overlay (press + flash) — uses icon silhouette to match exact shape
                 if (overlayAlpha > 0f) {
                     AsyncImage(
-                        model = File(drawerDisplayIconPath),
+                        model = com.bearinmind.launcher314.data.IconStore.model(drawerDisplayIconPath),
                         contentDescription = null,
                         contentScale = if (drawerIsShapedIcon) ContentScale.Fit else if (iconClipShape != null) ContentScale.Crop else ContentScale.Fit,
                         colorFilter = ColorFilter.tint(Color.Black, BlendMode.SrcIn),

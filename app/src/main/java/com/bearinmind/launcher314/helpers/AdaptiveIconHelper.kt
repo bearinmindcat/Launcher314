@@ -35,6 +35,10 @@ private fun resolveIconDrawable(context: Context, packageName: String): android.
             if (bmp != null) return BitmapDrawable(context.resources, bmp)
         }
     }
+    // The launcher activity's icon, not the app's: apps that switch icons do it by swapping launcher activities (issue #148).
+    val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps
+    runCatching { launcherApps.getActivityList(packageName, android.os.Process.myUserHandle()).firstOrNull()?.getIcon(0) }
+        .getOrNull()?.let { return it }
     return context.packageManager.getApplicationIcon(packageName)
 }
 

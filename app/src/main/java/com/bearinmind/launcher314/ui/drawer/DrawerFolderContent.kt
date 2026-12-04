@@ -898,7 +898,7 @@ internal fun FolderContentScreen(
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     AsyncImage(
-                                                        model = File(displayPath),
+                                                        model = com.bearinmind.launcher314.data.IconStore.model(displayPath),
                                                         contentDescription = cellApp.name,
                                                         contentScale = if (isShaped) ContentScale.Fit else if (iconClipShape != null) ContentScale.Crop else ContentScale.Fit,
                                                         modifier = Modifier

@@ -545,6 +545,8 @@ fun AppDrawerScreen(
 
     // Load/refresh app list whenever trigger changes (initial load, package changes).
     LaunchedEffect(appRefreshTrigger) {
+        // One icon switch fires several package events; let them settle so a single rescan runs once the final icon is in place (issue #148).
+        if (appRefreshTrigger > 0) kotlinx.coroutines.delay(400)
         withContext(Dispatchers.IO) {
             // Cold start with nothing in memory: drop the spinner ASAP by
             // painting the on-disk cache first, then refresh with live truth.
@@ -579,6 +581,8 @@ fun AppDrawerScreen(
             )
             withContext(Dispatchers.Main) {
                 allApps = apps
+                // Issue #148: an app that switched its icon got a new file at the same path; let icons on screen reload it.
+                if (appRefreshTrigger > 0) com.bearinmind.launcher314.data.IconStore.epoch++
                 if (prunedTabs != drawerTabs) {
                     drawerTabs = prunedTabs
                     saveDrawerTabs(context, prunedTabs)

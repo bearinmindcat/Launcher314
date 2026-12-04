@@ -91,7 +91,7 @@ fun SuggestedAppsCard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         AsyncImage(
-                            model = File(iconPath),
+                            model = com.bearinmind.launcher314.data.IconStore.model(iconPath),
                             contentDescription = app.name,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.size(iconSize.dp)
